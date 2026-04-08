@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SplitEasy — Split Bills Instantly</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #18181c;
+    --surface2: #222228;
+    --border: #2e2e38;
+    --accent: #f0e040;
+    --accent2: #ff6b35;
+    --text: #f0efe8;
+    --muted: #7a7a8a;
+    --green: #3ecf8e;
+    --red: #ff5f6d;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 28px 20px 20px;
+    text-align: center;
+    position: relative;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    letter-spacing: -1px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text); }
+  .tagline { font-size: 13px; color: var(--muted); margin-top: 4px; letter-spacing: .04em; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 4px;
+    margin: 0 20px 24px;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 50px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #111;
+    font-weight: 700;
+  }
+
+  /* SECTION */
+  .section { display: none; padding: 0 16px; }
+  .section.active { display: block; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* INPUTS */
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; letter-spacing: .04em; }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color .2s;
+    -webkit-appearance: none;
+  }
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+
+  /* AMOUNT INPUT */
+  .amount-wrap { position: relative; }
+  .amount-wrap .currency {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 15px; pointer-events: none;
+  }
+  .amount-wrap input { padding-left: 32px; }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+    letter-spacing: .02em;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-accent { background: var(--accent); color: #111; }
+  .btn-accent:hover { background: #f5e84a; }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+  .btn-ghost:hover { border-color: var(--muted); }
+  .btn-sm {
+    padding: 7px 14px;
+    font-size: 13px;
+    width: auto;
+    border-radius: 8px;
+  }
+  .btn-danger { background: #2a1010; color: var(--red); border: 1px solid #3a1515; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+
+  /* PEOPLE LIST */
+  .people-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; min-height: 40px; }
+  .person-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 50px; padding: 6px 12px 6px 10px;
+    font-size: 13px; font-weight: 500;
+    animation: popIn .2s ease;
+  }
+  .person-chip .avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; font-family: 'Syne', sans-serif;
+    flex-shrink: 0;
+  }
+  .person-chip .remove {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 16px; line-height: 1; padding: 0; margin-left: 2px;
+    transition: color .15s;
+  }
+  .person-chip .remove:hover { color: var(--red); }
+  .add-person-row { display: flex; gap: 8px; }
+  .add-person-row input { flex: 1; }
+
+  /* ITEMS LIST */
+  .item-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    animation: slideIn .2s ease;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .item-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .item-payer { font-size: 12px; color: var(--muted); }
+  .remove-item { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px; transition: color .15s; }
+  .remove-item:hover { color: var(--red); }
+
+  /* SELECT */
+  select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    width: 100%;
+  }
+  select:focus { border-color: var(--accent); }
+
+  /* SPLIT TYPE TOGGLE */
+  .split-toggle {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .split-opt {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .split-opt.active {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* TIP SELECTOR */
+  .tip-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .tip-btn {
+    flex: 1;
+    min-width: 50px;
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    text-align: center;
+    transition: all .15s;
+  }
+  .tip-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+
+  /* RESULT CARD */
+  .result-header {
+    text-align: center;
+    padding: 24px 20px 16px;
+  }
+  .result-total {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+  .result-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .per-person-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .per-person-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+  }
+  .per-person-card .avatar-lg {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    margin: 0 auto 8px;
+  }
+  .per-person-card .name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .per-person-card .amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  /* SETTLEMENT */
+  .settlement-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    animation: slideIn .25s ease;
+  }
+  .settlement-item .from { font-weight: 500; font-size: 14px; }
+  .settlement-item .arrow { color: var(--accent); font-size: 18px; flex-shrink: 0; }
+  .settlement-item .to { font-weight: 500; font-size: 14px; }
+  .settlement-item .amt {
+    margin-left: auto;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--green);
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* EQUAL SPLIT SPECIFIC */
+  .equal-summary {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .stat-box .label { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 4px; }
+  .stat-box .value { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+  .stat-box .value.accent { color: var(--accent); }
+
+  /* PAYER SELECTOR */
+  .payer-select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* ADD ITEM FORM */
+  .add-item-form {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes slideIn {
+    from { transform: translateY(8px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* SHARE BUTTON */
+  .share-row {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .share-row .btn { flex: 1; }
+
+  /* COLOR AVATARS */
+  .c0 { background: #2d1f4a; color: #c084fc; }
+  .c1 { background: #1a2f26; color: #4ade80; }
+  .c2 { background: #2f1a1a; color: #f87171; }
+  .c3 { background: #1e2a3a; color: #60a5fa; }
+  .c4 { background: #2e2210; color: #fb923c; }
+  .c5 { background: #1e2b2b; color: #2dd4bf; }
+  .c6 { background: #2a1e30; color: #e879f9; }
+  .c7 { background: #28271a; color: #facc15; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: var(--bg);
+    padding: 12px 24px; border-radius: 50px;
+    font-weight: 600; font-size: 14px;
+    opacity: 0; transition: all .3s ease;
+    z-index: 999; white-space: nowrap;
+    font-family: 'Syne', sans-serif;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* NOISE OVERLAY */
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    border-radius: 0 0 24px 24px;
+    opacity: .5;
+  }
+  header > * { position: relative; z-index: 1; }
+
+  .accent-dot { display: inline-block; width: 7px; height: 7px; background: var(--accent2); border-radius: 50%; margin-left: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Split<span>Easy</span><span class="accent-dot"></span></div>
+  <div class="tagline">No more awkward money moments</div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('setup')">Setup</button>
+  <button class="tab" onclick="switchTab('items')">Items</button>
+  <button class="tab" onclick="switchTab('result')">Results</button>
+</div>
+
+<!-- SETUP TAB -->
+<div class="section active" id="tab-setup">
+  <!-- People -->
+  <div class="card">
+    <div class="card-title">Who's splitting?</div>
+    <div class="people-list" id="people-list"></div>
+    <div class="add-person-row">
+      <input type="text" id="person-input" placeholder="Add a name..." maxlength="20" onkeydown="if(event.key==='Enter')addPerson()">
+      <button class="btn btn-accent btn-sm" onclick="addPerson()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- Bill Details -->
+  <div class="card">
+    <div class="card-title">Bill details</div>
+    <div class="input-group">
+      <label>CURRENCY SYMBOL</label>
+      <input type="text" id="currency" value="₹" maxlength="3" style="max-width:80px;">
+    </div>
+
+    <div class="card-title" style="margin-top:8px;">Split method</div>
+    <div class="split-toggle">
+      <button class="split-opt active" id="opt-equal" onclick="setSplitMode('equal')">⚖️ Equal Split</button>
+      <button class="split-opt" id="opt-item" onclick="setSplitMode('item')">🧾 By Item</button>
+    </div>
+
+    <!-- Equal split fields -->
+    <div id="equal-fields">
+      <div class="input-group">
+        <label>TOTAL BILL AMOUNT</label>
+        <div class="amount-wrap">
+          <span class="currency" id="currency-symbol">₹</span>
+          <input type="number" id="total-amount" placeholder="0.00" min="0" step="0.01" oninput="updateCurrencyDisplay()">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>WHO PAID?</label>
+        <select id="payer-equal">
+          <option value="">Select payer...</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>TIP</label>
+        <div class="tip-options">
+          <button class="tip-btn active" onclick="setTip(0,this)">No tip</button>
+          <button class="tip-btn" onclick="setTip(5,this)">5%</button>
+          <button class="tip-btn" onclick="setTip(10,this)">10%</button>
+          <button class="tip-btn" onclick="setTip(15,this)">15%</button>
+          <button class="tip-btn" onclick="setTip(18,this)">18%</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-accent" onclick="goToResults()">Calculate →</button>
+</div>
+
+<!-- ITEMS TAB -->
+<div class="section" id="tab-items">
+  <div class="card">
+    <div class="card-title">Add an item</div>
+    <div class="add-item-form">
+      <div class="payer-select-row">
+        <div class="input-group" style="margin:0">
+          <label style="margin-bottom:6px;display:block">ITEM NAME</label>
+          <input type="text" id="item-name" placeholder="e.g. Biryani" maxlength="30">
+        </div>
+        <div class="input-group" style="margin:0">
+          <label style="margin-bottom:6px;display:block">AMOUNT</label>
+          <div class="amount-wrap">
+            <span class="currency" id="currency-symbol2">₹</span>
+            <input type="number" id="item-amount" placeholder="0" min="0" step="0.01">
+          </div>
+        </div>
+      </div>
+      <div class="input-group" style="margin-top:10px;margin-bottom:10px">
+        <label>PAID BY</label>
+        <select id="item-payer">
+          <option value="">Who paid for this?</option>
+        </select>
+      </div>
+      <button class="btn btn-accent" onclick="addItem()">+ Add Item</button>
+    </div>
+  </div>
+
+  <div class="card" id="items-list-card">
+    <div class="card-title">Items added</div>
+    <div id="items-list">
+      <div class="empty-state">
+        <div class="icon">🧾</div>
+        <p>No items yet.<br>Add items above to get started.</p>
+      </div>
+    </div>
+    <div id="items-total-row" style="display:none; padding-top:12px; border-top:1px solid var(--border); display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="color:var(--muted);font-size:13px;">Total</span>
+        <span id="items-total" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent);">₹0</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-accent" onclick="goToResults()">See Results →</button>
+</div>
+
+<!-- RESULTS TAB -->
+<div class="section" id="tab-result">
+  <div id="results-content">
+    <div class="empty-state" style="padding-top:60px;">
+      <div class="icon">✨</div>
+      <p>Go to Setup tab and hit<br><strong>Calculate</strong> to see results.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let people = [];
+  let items = [];
+  let splitMode = 'equal';
+  let tipPercent = 0;
+  const COLORS = ['c0','c1','c2','c3','c4','c5','c6','c7'];
+
+  function getColor(i) { return COLORS[i % COLORS.length]; }
+  function getInitials(name) { return name.slice(0,2).toUpperCase(); }
+  function getCurrency() { return document.getElementById('currency').value || '₹'; }
+
+  // TAB SWITCHING
+  function switchTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-'+tab).classList.add('active');
+    event.target.classList.add('active');
+    if(tab==='result') renderResults();
+  }
+
+  // CURRENCY
+  function updateCurrencyDisplay() {
+    const c = getCurrency();
+    document.getElementById('currency-symbol').textContent = c;
+    document.getElementById('currency-symbol2').textContent = c;
+  }
+  document.getElementById('currency').addEventListener('input', updateCurrencyDisplay);
+
+  // PEOPLE
+  function addPerson() {
+    const inp = document.getElementById('person-input');
+    const name = inp.value.trim();
+    if(!name) return showToast('Enter a name first!');
+    if(people.includes(name)) return showToast('Already added!');
+    if(people.length >= 10) return showToast('Max 10 people');
+    people.push(name);
+    inp.value = '';
+    renderPeople();
+    updateSelects();
+  }
+
+  function removePerson(name) {
+    people = people.filter(p => p !== name);
+    items = items.filter(i => i.payer !== name);
+    renderPeople();
+    updateSelects();
+    renderItems();
+  }
+
+  function renderPeople() {
+    const list = document.getElementById('people-list');
+    if(!people.length) {
+      list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:4px 0;">Add at least 2 people to split</div>';
+      return;
+    }
+    list.innerHTML = people.map((p,i) => `
+      <div class="person-chip">
+        <div class="avatar ${getColor(i)}">${getInitials(p)}</div>
+        <span>${p}</span>
+        <button class="remove" onclick="removePerson('${p.replace(/'/g,"\\'")}')">×</button>
+      </div>
+    `).join('');
+  }
+
+  function updateSelects() {
+    const opts = `<option value="">Select person...</option>` + people.map(p=>`<option value="${p}">${p}</option>`).join('');
+    document.getElementById('payer-equal').innerHTML = opts;
+    document.getElementById('item-payer').innerHTML = `<option value="">Who paid?</option>` + people.map(p=>`<option value="${p}">${p}</option>`).join('');
+  }
+
+  // SPLIT MODE
+  function setSplitMode(mode) {
+    splitMode = mode;
+    document.getElementById('opt-equal').classList.toggle('active', mode==='equal');
+    document.getElementById('opt-item').classList.toggle('active', mode==='item');
+    document.getElementById('equal-fields').style.display = mode==='equal' ? 'block' : 'none';
+  }
+
+  // TIP
+  function setTip(pct, btn) {
+    tipPercent = pct;
+    document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ITEMS
+  function addItem() {
+    const name = document.getElementById('item-name').value.trim();
+    const amount = parseFloat(document.getElementById('item-amount').value);
+    const payer = document.getElementById('item-payer').value;
+    if(!name) return showToast('Enter item name!');
+    if(!amount || amount <= 0) return showToast('Enter valid amount!');
+    if(!payer) return showToast('Select who paid!');
+    items.push({ name, amount, payer });
+    document.getElementById('item-name').value = '';
+    document.getElementById('item-amount').value = '';
+    renderItems();
+    showToast('Item added! ✓');
+  }
+
+  function removeItem(idx) {
+    items.splice(idx,1);
+    renderItems();
+  }
+
+  function renderItems() {
+    const list = document.getElementById('items-list');
+    const totalRow = document.getElementById('items-total-row');
+    const c = getCurrency();
+    if(!items.length) {
+      list.innerHTML = '<div class="empty-state"><div class="icon">🧾</div><p>No items yet.<br>Add items above.</p></div>';
+      totalRow.style.display = 'none';
+      return;
+    }
+    list.innerHTML = items.map((item,i) => {
+      const pIdx = people.indexOf(item.payer);
+      return `<div class="item-row">
+        <div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-payer">Paid by ${item.payer}</div>
+        </div>
+        <div class="item-amount">${c}${item.amount.toFixed(2)}</div>
+        <button class="remove-item" onclick="removeItem(${i})">×</button>
+      </div>`;
+    }).join('');
+    const total = items.reduce((s,i)=>s+i.amount,0);
+    document.getElementById('items-total').textContent = c + total.toFixed(2);
+    totalRow.style.display = 'block';
+  }
+
+  // GO TO RESULTS
+  function goToResults() {
+    if(people.length < 2) return showToast('Add at least 2 people!');
+    if(splitMode === 'equal') {
+      const amt = parseFloat(document.getElementById('total-amount').value);
+      if(!amt || amt <= 0) return showToast('Enter bill amount!');
+      const payer = document.getElementById('payer-equal').value;
+      if(!payer) return showToast('Select who paid!');
+    } else {
+      if(!items.length) return showToast('Add at least 1 item!');
+    }
+    // Switch to result tab
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-result').classList.add('active');
+    document.querySelectorAll('.tab')[2].classList.add('active');
+    renderResults();
+  }
+
+  // RENDER RESULTS
+  function renderResults() {
+    const c = getCurrency();
+    const cont = document.getElementById('results-content');
+
+    if(people.length < 2) {
+      cont.innerHTML = `<div class="empty-state" style="padding-top:60px;"><div class="icon">👥</div><p>Go back to Setup and add people.</p></div>`;
+      return;
+    }
+
+    let balances = {}; // positive = owed to, negative = owes
+    people.forEach(p => balances[p] = 0);
+
+    let grandTotal = 0;
+
+    if(splitMode === 'equal') {
+      const base = parseFloat(document.getElementById('total-amount').value) || 0;
+      const tip = base * tipPercent / 100;
+      grandTotal = base + tip;
+      const payer = document.getElementById('payer-equal').value;
+      const share = grandTotal / people.length;
+      // payer paid it all
+      if(payer) balances[payer] += grandTotal;
+      people.forEach(p => balances[p] -= share);
+    } else {
+      grandTotal = items.reduce((s,i)=>s+i.amount, 0);
+      const share = grandTotal / people.length;
+      items.forEach(item => { balances[item.payer] += item.amount; });
+      people.forEach(p => { balances[p] -= share; });
+    }
+
+    // Calculate settlements
+    const settlements = [];
+    const pos = people.filter(p=>balances[p]>0.005).map(p=>({name:p,amt:balances[p]}));
+    const neg = people.filter(p=>balances[p]<-0.005).map(p=>({name:p,amt:-balances[p]}));
+    let i=0, j=0;
+    while(i<neg.length && j<pos.length) {
+      const debtor = neg[i], creditor = pos[j];
+      const amt = Math.min(debtor.amt, creditor.amt);
+      settlements.push({ from: debtor.name, to: creditor.name, amt });
+      debtor.amt -= amt; creditor.amt -= amt;
+      if(debtor.amt < 0.005) i++;
+      if(creditor.amt < 0.005) j++;
+    }
+
+    const share = grandTotal / people.length;
+
+    cont.innerHTML = `
+      <div class="result-header">
+        <div class="result-total">${c}${grandTotal.toFixed(2)}</div>
+        <div class="result-label">Total bill${tipPercent && splitMode==='equal' ? ` (incl. ${tipPercent}% tip)` : ''}</div>
+      </div>
+
+      <div class="equal-summary">
+        <div class="stat-box">
+          <div class="label">Per person</div>
+          <div class="value accent">${c}${share.toFixed(2)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Splitting</div>
+          <div class="value">${people.length} ways</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Each person pays</div>
+        <div class="per-person-grid">
+          ${people.map((p,idx)=>{
+            const owes = splitMode==='equal'
+              ? share
+              : (grandTotal/people.length);
+            return `<div class="per-person-card">
+              <div class="avatar-lg ${getColor(idx)}">${getInitials(p)}</div>
+              <div class="name">${p}</div>
+              <div class="amount">${c}${owes.toFixed(2)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Who pays who? 💸</div>
+        ${settlements.length === 0
+          ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:14px;">✓ Everyone paid equally — no transfers needed!</div>`
+          : settlements.map(s=>`
+            <div class="settlement-item">
+              <div>
+                <div class="from">${s.from}</div>
+                <div style="font-size:11px;color:var(--muted);">pays</div>
+              </div>
+              <div class="arrow">→</div>
+              <div class="to">${s.to}</div>
+              <div class="amt">${c}${s.amt.toFixed(2)}</div>
+            </div>
+          `).join('')
+        }
+      </div>
+
+      <div class="share-row">
+        <button class="btn btn-ghost" onclick="copyResults()">📋 Copy Summary</button>
+        <button class="btn btn-ghost" onclick="resetAll()">🔄 New Split</button>
+      </div>
+    `;
+  }
+
+  // COPY SUMMARY
+  function copyResults() {
+    const c = getCurrency();
+    const base = splitMode==='equal' ? parseFloat(document.getElementById('total-amount').value)||0 : items.reduce((s,i)=>s+i.amount,0);
+    const tip = splitMode==='equal' ? base*tipPercent/100 : 0;
+    const grandTotal = base+tip;
+    const share = grandTotal/people.length;
+
+    let balances = {}; people.forEach(p=>balances[p]=0);
+    if(splitMode==='equal') {
+      const payer = document.getElementById('payer-equal').value;
+      if(payer) balances[payer]+=grandTotal;
+      people.forEach(p=>balances[p]-=share);
+    } else {
+      items.forEach(item=>balances[item.payer]+=item.amount);
+      people.forEach(p=>balances[p]-=grandTotal/people.length);
+    }
+
+    const pos = people.filter(p=>balances[p]>0.005).map(p=>({name:p,amt:balances[p]}));
+    const neg = people.filter(p=>balances[p]<-0.005).map(p=>({name:p,amt:-balances[p]}));
+    const settlements=[]; let i=0,j=0;
+    while(i<neg.length&&j<pos.length){
+      const d=neg[i],cr=pos[j],amt=Math.min(d.amt,cr.amt);
+      settlements.push({from:d.name,to:cr.name,amt});
+      d.amt-=amt;cr.amt-=amt;if(d.amt<0.005)i++;if(cr.amt<0.005)j++;
+    }
+
+    let text = `💸 SplitEasy Bill Split\n`;
+    text += `Total: ${c}${grandTotal.toFixed(2)} ÷ ${people.length} people = ${c}${share.toFixed(2)} each\n\n`;
+    if(settlements.length) {
+      text += `Transfers:\n`;
+      settlements.forEach(s=>text+=`  ${s.from} → ${s.to}: ${c}${s.amt.toFixed(2)}\n`);
+    } else {
+      text += `✓ Everyone paid equally!`;
+    }
+    text += `\nSplit with SplitEasy 🎉`;
+
+    navigator.clipboard.writeText(text).then(()=>showToast('Copied to clipboard! ✓')).catch(()=>showToast('Copy failed'));
+  }
+
+  // RESET
+  function resetAll() {
+    if(!confirm('Start a new split? This will clear everything.')) return;
+    people=[]; items=[]; tipPercent=0; splitMode='equal';
+    document.getElementById('total-amount').value='';
+    document.getElementById('person-input').value='';
+    document.getElementById('item-name').value='';
+    document.getElementById('item-amount').value='';
+    document.querySelectorAll('.tip-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+    renderPeople(); updateSelects(); renderItems();
+    document.getElementById('results-content').innerHTML = `<div class="empty-state" style="padding-top:60px;"><div class="icon">✨</div><p>Setup your split to see results.</p></div>`;
+    setSplitMode('equal');
+    switchTab('setup');
+    showToast('Fresh start! 🎉');
+  }
+
+  // TOAST
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  // INIT
+  renderPeople();
+  updateSelects();
+</script>
+</body>
+</html>
